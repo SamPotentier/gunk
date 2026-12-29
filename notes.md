@@ -1,0 +1,4 @@
+- Le jeu se met à jour depuis le menu
+- Maj pour courir, Ctrl (ou C) pour glisser
+- Trois nouvelles cartes : Dépôt, Toits et Crête, chacune avec ses couleurs
+- Invitations Steam
