@@ -1,0 +1,28 @@
+# Publie la version déposée dans la branche « a-publier ».
+# Onglet Actions > Publier > Run workflow. Les joueurs la voient ensuite dans le menu du jeu.
+name: Publier
+on: workflow_dispatch
+permissions:
+  contents: write
+concurrency: publier
+jobs:
+  publier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a-publier
+      - name: Vérifier puis publier
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(cat version.txt)
+          [[ "$v" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::Numéro de version invalide"; exit 1; }
+          sha256sum -c sommes.txt
+          unzip -tq Gunk-mac.zip
+          unzip -tq Gunk-windows.zip
+          if gh release view "v$v" >/dev/null 2>&1; then echo "::error::La version $v est déjà publiée"; exit 1; fi
+          gh release create "v$v" Gunk-mac.zip Gunk-windows.zip --target main --title "Gunk $v" --notes-file notes.md --latest
+          echo "Gunk $v est publié : https://github.com/$GITHUB_REPOSITORY/releases/tag/v$v" >> "$GITHUB_STEP_SUMMARY"
